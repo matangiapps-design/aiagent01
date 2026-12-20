@@ -4,6 +4,7 @@ import os
 from typing import Literal
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="THANOS | MATANGI 6-Model Orchestrator", version="0.1.0")
@@ -46,3 +47,5 @@ def preview_task(request: TaskRequest, x_thanos_key: str | None = Header(default
         "reviewer": ({"provider": request.review_with, "name": reviewer["label"], "configured": bool(os.getenv(reviewer["env"]))} if reviewer else None),
         "message": "Routing plan created. Model execution is not enabled in this scaffold.",
     }
+
+app.mount("/", StaticFiles(directory="web", html=True), name="dashboard")
