@@ -2,13 +2,20 @@
 
 ## Model roles
 - Claude: implementation and code review.
-- GPT: task decomposition, planning, synthesis and final reasoning.
+- GPT: task decomposition, planning, synthesis and final reasoning. Default API model: `gpt-6.3-astra` (OpenAI flagship; verify availability in the selected API project).
 - Grok: independent challenge and alternative hypotheses.
 - Gemini: image/audio/video and other multimodal tasks when supported.
 - DeepSeek: code-focused and technical reasoning.
 - Kimi: long-document and context-heavy analysis.
 
-These are routing defaults only. The operator can override provider/model choices per task. Exact model identifiers must be selected from each provider's current API catalog.
+These are routing defaults only. The operator can override provider/model choices per task. Exact model identifiers for the other providers must be selected from each provider's current API catalog.
+
+## GPT model policy
+- Default high-capability GPT model: `gpt-6.3-astra`.
+- Use the OpenAI Responses API for tool-enabled reasoning workflows.
+- This is the flagship model, not the economical default. OpenAI's published standard pricing is $8 per 1M input tokens and $40 per 1M output tokens; cached input pricing and service tiers may differ. Add spending limits before enabling live calls.
+- If the API project does not have access, the operator must select an available model in that project's model catalog. Do not silently fall back to a different model.
+- Configure `OPENAI_API_KEY` and optionally override `OPENAI_MODEL` in the deployment environment. Never commit secrets.
 
 ## Request lifecycle
 1. User submits a task and selects a primary model or routing policy.
