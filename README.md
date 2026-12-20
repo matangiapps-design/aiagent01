@@ -1,8 +1,8 @@
 # THANOS — MATANGI 6-Model AI Orchestrator
 
-**One builds. The other thinks. Together, they turn ideas into working systems.**
+**One builds. The others think. Together, they turn ideas into working systems.**
 
-THANOS is a MATANGI-owned control plane for routing work across six model providers:
+THANOS is a MATANGI-owned control plane for routing work across six model providers.
 
 | Model | Primary role | Provider |
 |---|---|---|
@@ -13,7 +13,11 @@ THANOS is a MATANGI-owned control plane for routing work across six model provid
 | DeepSeek | Technical reasoning and coding | DeepSeek |
 | Kimi | Long-document and context-heavy analysis | Moonshot AI |
 
-These are intended roles, not a claim that every provider is connected. Provider access, model IDs, pricing, rate limits and API compatibility must be configured and verified separately.
+## GPT Mind Stone — selected model
+
+Default: `gpt-6.3-astra`, OpenAI's documented flagship model for demanding coding, reasoning, design and research tasks (checked against the official API model catalog on 2026-12-21).
+
+This is a model selection in configuration, not proof that API access is active. The selected OpenAI project must have access to the model and a valid server-side key. No automatic downgrade is performed. The flagship model has a higher token cost than the general-purpose model; set usage limits before live execution.
 
 ## MVP
 1. Single task intake endpoint.
@@ -50,7 +54,7 @@ Requires Python 3.11+.
 Open http://127.0.0.1:8000/docs for the API schema.
 
 ## Current implementation status
-This repository is the initial scaffold. It is not yet a production-ready six-provider system. Provider adapters, authentication, persistence, dashboard integration, tests, deployment and security review must be completed and verified before production use.
+The repository is an initial scaffold. The GPT flagship model ID is selected in configuration, but model execution, provider adapters, authentication, persistence, test execution, deployment and security review are not yet complete.
 
 ## MATANGI execution rule
 Target workflow: approximately 30% connected orchestration and 70% CLI engineering. GitHub is the source of truth. Changes should be made on feature branches, tested locally, reviewed, and only then merged or deployed.
