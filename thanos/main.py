@@ -7,15 +7,17 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="THANOS | MATANGI 6-Model Orchestrator", version="0.1.0")
+app = FastAPI(title="THANOS | MATANGI 6-Model Orchestrator", version="0.2.0")
 
+# OpenAI's official API catalog lists gpt-6.3-astra as its flagship model.
+# Availability still depends on the OpenAI project and API account.
 PROVIDERS = {
-    "claude": {"label": "Claude", "env": "ANTHROPIC_API_KEY", "role": "software engineering"},
-    "gpt": {"label": "GPT", "env": "OPENAI_API_KEY", "role": "reasoning and planning"},
-    "grok": {"label": "Grok", "env": "XAI_API_KEY", "role": "alternative analysis"},
-    "gemini": {"label": "Gemini", "env": "GOOGLE_API_KEY", "role": "multimodal and long context"},
-    "deepseek": {"label": "DeepSeek", "env": "DEEPSEEK_API_KEY", "role": "technical reasoning"},
-    "kimi": {"label": "Kimi", "env": "MOONSHOT_API_KEY", "role": "long-document analysis"},
+    "claude": {"label": "Claude", "env": "ANTHROPIC_API_KEY", "role": "software engineering", "model_env": "ANTHROPIC_MODEL", "default_model": ""},
+    "gpt": {"label": "GPT", "env": "OPENAI_API_KEY", "role": "reasoning and planning", "model_env": "OPENAI_MODEL", "default_model": "gpt-6.3-astra"},
+    "grok": {"label": "Grok", "env": "XAI_API_KEY", "role": "alternative analysis", "model_env": "XAI_MODEL", "default_model": ""},
+    "gemini": {"label": "Gemini", "env": "GOOGLE_API_KEY", "role": "multimodal and long context", "model_env": "GOOGLE_MODEL", "default_model": ""},
+    "deepseek": {"label": "DeepSeek", "env": "DEEPSEEK_API_KEY", "role": "technical reasoning", "model_env": "DEEPSEEK_MODEL", "default_model": ""},
+    "kimi": {"label": "Kimi", "env": "MOONSHOT_API_KEY", "role": "long-document analysis", "model_env": "MOONSHOT_MODEL", "default_model": ""},
 }
 
 class TaskRequest(BaseModel):
@@ -30,7 +32,13 @@ def health() -> dict:
 @app.get("/api/providers")
 def providers() -> dict:
     return {
-        key: {"name": value["label"], "role": value["role"], "configured": bool(os.getenv(value["env"]))}
+        key: {
+            "name": value["label"],
+            "role": value["role"],
+            "configured": bool(os.getenv(value["env"])),
+            "model": os.getenv(value["model_env"]) or value["default_model"] or None,
+            "model_selected": bool(os.getenv(value["model_env"]) or value["default_model"]),
+        }
         for key, value in PROVIDERS.items()
     }
 
@@ -43,8 +51,18 @@ def preview_task(request: TaskRequest, x_thanos_key: str | None = Header(default
     reviewer = PROVIDERS[request.review_with] if request.review_with else None
     return {
         "status": "preview_only",
-        "primary": {"provider": request.provider, "name": primary["label"], "configured": bool(os.getenv(primary["env"]))},
-        "reviewer": ({"provider": request.review_with, "name": reviewer["label"], "configured": bool(os.getenv(reviewer["env"]))} if reviewer else None),
+        "primary": {
+            "provider": request.provider,
+            "name": primary["label"],
+            "model": os.getenv(primary["model_env"]) or primary["default_model"] or None,
+            "configured": bool(os.getenv(primary["env"])),
+        },
+        "reviewer": ({
+            "provider": request.review_with,
+            "name": reviewer["label"],
+            "model": os.getenv(reviewer["model_env"]) or reviewer["default_model"] or None,
+            "configured": bool(os.getenv(reviewer["env"])),
+        } if reviewer else None),
         "message": "Routing plan created. Model execution is not enabled in this scaffold.",
     }
 
